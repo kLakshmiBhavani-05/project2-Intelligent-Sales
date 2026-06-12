@@ -1,4 +1,5 @@
 # Intelligent Sales
+Live Link: https://project2-intelligent-sales.onrender.com
 
 A Streamlit-based sales intelligence system for forecasting demand, optimizing inventory, and generating business reports.
 
