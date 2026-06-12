@@ -60,7 +60,7 @@ def is_date_like(series: pd.Series) -> bool:
     if sample.empty:
         return False
 
-    parsed = pd.to_datetime(sample, errors="coerce")
+    parsed = pd.to_datetime(sample, errors="coerce", format="mixed")
     return float(parsed.notna().mean()) >= 0.6
 
 

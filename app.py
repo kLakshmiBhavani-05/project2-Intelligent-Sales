@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 from typing import Dict, Optional
 
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
 
 from src.config import (
@@ -72,6 +75,42 @@ def compact_number(value: float) -> str:
     return f"{value:,.0f}"
 
 
+def format_figure(
+    fig: go.Figure,
+    *,
+    title: Optional[str] = None,
+    height: int = 420,
+    xaxis_title: Optional[str] = None,
+    yaxis_title: Optional[str] = None,
+    showlegend: bool = True,
+) -> go.Figure:
+    layout_kwargs: dict[str, object] = {
+        "template": "plotly_dark",
+        "height": height,
+        "margin": dict(l=12, r=12, t=58, b=12),
+        "paper_bgcolor": "rgba(0,0,0,0)",
+        "plot_bgcolor": "rgba(255,255,255,0.02)",
+        "font": dict(color="#eef4ff", family='"Segoe UI", "Trebuchet MS", sans-serif'),
+        "hovermode": "x unified",
+        "legend": dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0,
+            bgcolor="rgba(0,0,0,0)",
+        ),
+        "showlegend": showlegend,
+    }
+    if title:
+        layout_kwargs["title"] = dict(text=title, x=0.01, xanchor="left")
+
+    fig.update_layout(**layout_kwargs)
+    fig.update_xaxes(gridcolor="rgba(148, 163, 184, 0.12)", zerolinecolor="rgba(148, 163, 184, 0.18)", title_text=xaxis_title)
+    fig.update_yaxes(gridcolor="rgba(148, 163, 184, 0.12)", zerolinecolor="rgba(148, 163, 184, 0.18)", title_text=yaxis_title)
+    return fig
+
+
 def page_header(title: str, subtitle: str) -> None:
     st.markdown(
         f"""
@@ -109,13 +148,25 @@ def dashboard_stat_cards(metrics: list[tuple[str, str, Optional[str]]]) -> None:
             )
 
 
+def section_title(label: str, subtitle: str) -> None:
+    st.markdown(
+        f"""
+        <div class="section-title-wrap">
+            <div class="section-title">{label}</div>
+            <div class="section-subtitle">{subtitle}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def download_csv_button(label: str, df: pd.DataFrame, file_name: str) -> None:
     st.download_button(
         label=label,
         data=df.to_csv(index=False).encode("utf-8"),
         file_name=file_name,
         mime="text/csv",
-        use_container_width=True,
+        width="stretch",
     )
 
 
@@ -410,15 +461,7 @@ def monthly_revenue_figure(monthly_df: pd.DataFrame, forecast_df: Optional[pd.Da
                 line=dict(color="#4cc9f0", width=3, dash="dash"),
             )
         )
-    fig.update_layout(
-        height=420,
-        margin=dict(l=10, r=10, t=30, b=10),
-        xaxis_title="Month",
-        yaxis_title="Revenue",
-        template="plotly_dark",
-        legend_title_text="",
-    )
-    return fig
+    return format_figure(fig, height=420, xaxis_title="Month", yaxis_title="Revenue", showlegend=True)
 
 
 def validation_figure(validation_df: pd.DataFrame) -> go.Figure:
@@ -441,15 +484,7 @@ def validation_figure(validation_df: pd.DataFrame) -> go.Figure:
             line=dict(color="#ff7b00", width=3, dash="dash"),
         )
     )
-    fig.update_layout(
-        height=380,
-        margin=dict(l=10, r=10, t=30, b=10),
-        xaxis_title="Month",
-        yaxis_title="Sales",
-        template="plotly_dark",
-        legend_title_text="",
-    )
-    return fig
+    return format_figure(fig, height=380, xaxis_title="Month", yaxis_title="Sales", showlegend=True)
 
 
 def top_products_figure(product_df: pd.DataFrame, value_col: str = "revenue", top_n: int = 10) -> go.Figure:
@@ -463,8 +498,8 @@ def top_products_figure(product_df: pd.DataFrame, value_col: str = "revenue", to
         color_continuous_scale=["#1d3557", "#457b9d", "#a8dadc", "#f1faee"],
         title=f"Top {top_n} Products by {value_col.title()}",
     )
-    fig.update_layout(height=420, margin=dict(l=10, r=10, t=45, b=10), template="plotly_dark", yaxis_title="")
-    return fig
+    fig.update_traces(marker_line_color="rgba(15, 23, 42, 0.4)", marker_line_width=0.7)
+    return format_figure(fig, height=420, xaxis_title=value_col.title(), yaxis_title="", showlegend=False)
 
 
 def profit_loss_figure(monthly_df: pd.DataFrame) -> go.Figure:
@@ -485,16 +520,8 @@ def profit_loss_figure(monthly_df: pd.DataFrame) -> go.Figure:
             marker_color="#ef4444",
         )
     )
-    fig.update_layout(
-        barmode="relative",
-        height=380,
-        margin=dict(l=10, r=10, t=30, b=10),
-        xaxis_title="Month",
-        yaxis_title="Profit / Loss",
-        template="plotly_dark",
-        legend_title_text="",
-    )
-    return fig
+    fig.update_layout(barmode="relative")
+    return format_figure(fig, height=380, xaxis_title="Month", yaxis_title="Profit / Loss", showlegend=True)
 
 
 def inventory_figure(inventory_df: pd.DataFrame) -> go.Figure:
@@ -519,16 +546,8 @@ def inventory_figure(inventory_df: pd.DataFrame) -> go.Figure:
             opacity=0.55,
         )
     )
-    fig.update_layout(
-        barmode="overlay",
-        height=430,
-        margin=dict(l=10, r=10, t=30, b=10),
-        xaxis_title="Units",
-        yaxis_title="Product",
-        template="plotly_dark",
-        legend_title_text="",
-    )
-    return fig
+    fig.update_layout(barmode="overlay")
+    return format_figure(fig, height=430, xaxis_title="Units", yaxis_title="Product", showlegend=True)
 
 
 def dashboard_view() -> None:
@@ -554,6 +573,15 @@ def dashboard_view() -> None:
     top_product_revenue = float(product_df.iloc[0]["revenue"]) if not product_df.empty else 0.0
     forecast_revenue = float(model_bundle["forecast_frame"]["predicted_revenue"].sum()) if model_bundle else 0.0
     critical_count = int((inventory_df["status"] == "Critical").sum()) if inventory_df is not None and not inventory_df.empty else 0
+    last_month_revenue = float(monthly_df.iloc[-1]["revenue"]) if not monthly_df.empty else 0.0
+    previous_month_revenue = float(monthly_df.iloc[-2]["revenue"]) if len(monthly_df) > 1 else 0.0
+    revenue_change = ((last_month_revenue - previous_month_revenue) / previous_month_revenue * 100) if previous_month_revenue else None
+    revenue_share_top = float(product_df.iloc[0]["revenue"] / total_revenue * 100) if not product_df.empty and total_revenue else 0.0
+
+    section_title(
+        "Executive Snapshot",
+        "A quick read on the current dataset, the strongest product, and the near-term demand outlook.",
+    )
 
     dashboard_stat_cards(
         [
@@ -566,24 +594,53 @@ def dashboard_view() -> None:
         ]
     )
 
+    insight_cols = st.columns(3)
+    with insight_cols[0]:
+        delta_text = f"{revenue_change:+.1f}% vs previous month" if revenue_change is not None else "Need at least two months"
+        st.markdown(
+            f"<div class='insight-panel'><div class='insight-label'>Latest Revenue Momentum</div><div class='insight-value'>{currency(last_month_revenue)}</div><div class='insight-note'>{delta_text}</div></div>",
+            unsafe_allow_html=True,
+        )
+    with insight_cols[1]:
+        st.markdown(
+            f"<div class='insight-panel'><div class='insight-label'>Revenue Concentration</div><div class='insight-value'>{revenue_share_top:.1f}%</div><div class='insight-note'>Held by {top_product}</div></div>",
+            unsafe_allow_html=True,
+        )
+    with insight_cols[2]:
+        forecast_note = f"{compact_number(forecast_revenue)} projected revenue" if forecast_revenue else "Train the model for a forecast"
+        st.markdown(
+            f"<div class='insight-panel'><div class='insight-label'>Forward View</div><div class='insight-value'>{forecast_note}</div><div class='insight-note'>Based on the saved forecast frame</div></div>",
+            unsafe_allow_html=True,
+        )
+
+    section_title("Core Charts", "The main trends now use a shared theme, clearer spacing, and stronger contrast.")
+
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(monthly_revenue_figure(monthly_df, model_bundle["forecast_frame"] if model_bundle else None), use_container_width=True)
+        st.plotly_chart(monthly_revenue_figure(monthly_df, model_bundle["forecast_frame"] if model_bundle else None), width="stretch")
     with col2:
         if model_bundle and not model_bundle["validation_frame"].empty:
-            st.plotly_chart(validation_figure(model_bundle["validation_frame"]), use_container_width=True)
+            st.plotly_chart(validation_figure(model_bundle["validation_frame"]), width="stretch")
         else:
             st.subheader("Historical Revenue")
-            st.line_chart(monthly_df.set_index("date")["revenue"])
+            historical = format_figure(
+                px.line(monthly_df, x="date", y="revenue", markers=True, title="Historical Revenue"),
+                height=380,
+                xaxis_title="Month",
+                yaxis_title="Revenue",
+                showlegend=False,
+            )
+            st.plotly_chart(historical, width="stretch")
 
     col3, col4 = st.columns(2)
     with col3:
-        st.plotly_chart(top_products_figure(product_df, value_col="revenue", top_n=10), use_container_width=True)
+        st.plotly_chart(top_products_figure(product_df, value_col="revenue", top_n=10), width="stretch")
     with col4:
-        st.plotly_chart(profit_loss_figure(monthly_df), use_container_width=True)
+        st.plotly_chart(profit_loss_figure(monthly_df), width="stretch")
 
     if inventory_df is not None and not inventory_df.empty:
-        st.plotly_chart(inventory_figure(inventory_df), use_container_width=True)
+        section_title("Inventory Risk", "A clear stock posture view for products that need attention now.")
+        st.plotly_chart(inventory_figure(inventory_df), width="stretch")
         summary = stock_alert_summary(inventory_df)
         alert_cols = st.columns(4)
         labels = ["Critical", "Reorder Soon", "Overstock", "Healthy"]
@@ -619,7 +676,7 @@ def upload_view() -> None:
         active_name = st.session_state.get("raw_name") if st.session_state.get("raw_name") in options else next(iter(options))
         selected_label = st.selectbox("Choose a local dataset", list(options.keys()), index=list(options.keys()).index(active_name))
         selected_file = options[selected_label]
-        if st.button("Load selected dataset", use_container_width=True):
+        if st.button("Load selected dataset", width="stretch"):
             raw_df = load_dataset_from_path(selected_file)
             st.session_state.raw_df = raw_df
             st.session_state.raw_name = selected_file.name
@@ -629,7 +686,7 @@ def upload_view() -> None:
             st.success(f"Loaded {selected_file.name} from the project data folder.")
             st.rerun()
 
-    if st.button("Generate / refresh demo dataset", use_container_width=True):
+    if st.button("Generate / refresh demo dataset", width="stretch"):
         load_demo_dataset()
         st.rerun()
 
@@ -639,7 +696,7 @@ def upload_view() -> None:
         return
 
     st.subheader("Preview")
-    st.dataframe(raw_df.head(20), use_container_width=True)
+    st.dataframe(raw_df.head(20), width="stretch")
 
     detected = infer_column_map(raw_df)
     st.caption(f"Detected columns: {detected if detected else 'None'}")
@@ -717,18 +774,18 @@ def preprocessing_view() -> None:
         {
             "metric": ["Rows", "Columns", "Missing values", "Date range"],
             "value": [
-                len(raw_df),
-                raw_df.shape[1],
-                int(raw_df.isna().sum().sum()),
+                str(len(raw_df)),
+                str(raw_df.shape[1]),
+                str(int(raw_df.isna().sum().sum())),
                 f"{pd.to_datetime(raw_df[st.session_state.get('column_map', {}).get('date')], errors='coerce').min()} to {pd.to_datetime(raw_df[st.session_state.get('column_map', {}).get('date')], errors='coerce').max()}"
                 if st.session_state.get("column_map", {}).get("date") in raw_df.columns and is_date_like(raw_df[st.session_state.get("column_map", {}).get("date")])
                 else "Unknown",
             ],
         }
     )
-    st.dataframe(raw_summary, hide_index=True, use_container_width=True)
+    st.dataframe(raw_summary.astype(str), hide_index=True, width="stretch")
 
-    if st.button("Run preprocessing now", use_container_width=True):
+    if st.button("Run preprocessing now", width="stretch"):
         process_current_data()
         st.rerun()
 
@@ -749,9 +806,9 @@ def preprocessing_view() -> None:
         st.metric("Products", f"{len(product_df):,}")
 
     st.subheader("Processed preview")
-    st.dataframe(clean_df.head(20), use_container_width=True)
+    st.dataframe(clean_df.head(20), width="stretch")
     st.subheader("Monthly summary")
-    st.dataframe(monthly_df.head(12), use_container_width=True)
+    st.dataframe(monthly_df.head(12), width="stretch")
 
 
 def eda_view() -> None:
@@ -769,9 +826,9 @@ def eda_view() -> None:
 
     col1, col2 = st.columns(2)
     with col1:
-        st.plotly_chart(top_products_figure(product_df, value_col="demand_units", top_n=10), use_container_width=True)
+        st.plotly_chart(top_products_figure(product_df, value_col="demand_units", top_n=10), width="stretch")
     with col2:
-        st.plotly_chart(monthly_revenue_figure(monthly_df), use_container_width=True)
+        st.plotly_chart(monthly_revenue_figure(monthly_df), width="stretch")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -786,8 +843,8 @@ def eda_view() -> None:
                     colorscale="Viridis",
                 )
             )
-            heatmap.update_layout(height=420, template="plotly_dark", margin=dict(l=10, r=10, t=30, b=10))
-            st.plotly_chart(heatmap, use_container_width=True)
+            heatmap = format_figure(heatmap, height=420, showlegend=False)
+            st.plotly_chart(heatmap, width="stretch")
     with c2:
         monthly_trend = px.area(
             monthly_df,
@@ -795,11 +852,11 @@ def eda_view() -> None:
             y="demand_units",
             title="Monthly Demand Trend",
         )
-        monthly_trend.update_layout(height=420, template="plotly_dark", margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(monthly_trend, use_container_width=True)
+        monthly_trend = format_figure(monthly_trend, height=420, xaxis_title="Month", yaxis_title="Demand Units", showlegend=False)
+        st.plotly_chart(monthly_trend, width="stretch")
 
     st.subheader("Descriptive statistics")
-    st.dataframe(clean_df.describe(include="all").transpose(), use_container_width=True)
+    st.dataframe(clean_df.describe(include="all").transpose(), width="stretch")
 
 
 def training_view() -> None:
@@ -813,16 +870,13 @@ def training_view() -> None:
         st.info("Preprocess the data before training the model.")
         return
 
-    settings_cols = st.columns(3)
-    with settings_cols[0]:
-        st.metric("Forecast months", st.session_state.get("forecast_months", DEFAULT_FORECAST_MONTHS))
-    with settings_cols[1]:
-        st.metric("Validation months", st.session_state.get("test_months", DEFAULT_TEST_MONTHS))
-    with settings_cols[2]:
-        st.metric("Fallback cost ratio", f"{float(st.session_state.get('cost_ratio', DEFAULT_COST_RATIO)):.2f}")
-    st.caption("Use the sidebar Pipeline settings to adjust these values.")
+    st.caption(
+        f"Current settings: forecast months={st.session_state.get('forecast_months', DEFAULT_FORECAST_MONTHS)}, "
+        f"validation months={st.session_state.get('test_months', DEFAULT_TEST_MONTHS)}, "
+        f"fallback cost ratio={float(st.session_state.get('cost_ratio', DEFAULT_COST_RATIO)):.2f}."
+    )
 
-    if st.button("Train / retrain model", use_container_width=True):
+    if st.button("Train / retrain model", width="stretch"):
         train_current_model()
         st.rerun()
 
@@ -842,13 +896,13 @@ def training_view() -> None:
     )
 
     if not model_bundle["validation_frame"].empty:
-        st.plotly_chart(validation_figure(model_bundle["validation_frame"]), use_container_width=True)
+        st.plotly_chart(validation_figure(model_bundle["validation_frame"]), width="stretch")
 
     st.subheader("Feature importance")
-    st.dataframe(model_bundle["feature_importance"], use_container_width=True)
+    st.dataframe(model_bundle["feature_importance"], width="stretch")
     feature_chart = px.bar(model_bundle["feature_importance"].head(12), x="importance", y="feature", orientation="h", title="Top Model Features")
-    feature_chart.update_layout(height=420, template="plotly_dark", margin=dict(l=10, r=10, t=40, b=10))
-    st.plotly_chart(feature_chart, use_container_width=True)
+    feature_chart = format_figure(feature_chart, height=420, xaxis_title="Importance", yaxis_title="", showlegend=False)
+    st.plotly_chart(feature_chart, width="stretch")
 
 
 def forecasting_view() -> None:
@@ -868,19 +922,19 @@ def forecasting_view() -> None:
         return
 
     forecast_df = model_bundle["forecast_frame"]
-    st.plotly_chart(monthly_revenue_figure(monthly_df, forecast_df), use_container_width=True)
+    st.plotly_chart(monthly_revenue_figure(monthly_df, forecast_df), width="stretch")
 
     forecast_show = forecast_df.copy()
     forecast_show["predicted_units"] = forecast_show["predicted_units"].round(2)
     forecast_show["predicted_revenue"] = forecast_show["predicted_revenue"].round(2)
-    st.dataframe(forecast_show, use_container_width=True)
+    st.dataframe(forecast_show, width="stretch")
 
     annual = monthly_df.groupby("year", as_index=False).agg(revenue=("revenue", "sum"), profit=("profit", "sum"))
     annual_fig = go.Figure()
     annual_fig.add_trace(go.Bar(x=annual["year"].astype(str), y=annual["revenue"], name="Revenue", marker_color="#f5b700"))
     annual_fig.add_trace(go.Bar(x=annual["year"].astype(str), y=annual["profit"], name="Profit", marker_color="#80ed99"))
-    annual_fig.update_layout(barmode="group", height=380, template="plotly_dark", margin=dict(l=10, r=10, t=30, b=10), legend_title_text="")
-    st.plotly_chart(annual_fig, use_container_width=True)
+    annual_fig = format_figure(annual_fig, height=380, xaxis_title="Year", yaxis_title="Value", showlegend=True)
+    st.plotly_chart(annual_fig, width="stretch")
 
 
 def inventory_view() -> None:
@@ -911,12 +965,12 @@ def inventory_view() -> None:
         st.info("Inventory recommendations are not available yet.")
         return
 
-        settings_cols = st.columns(1)
-        with settings_cols[0]:
-            st.metric("Service level", f"{float(st.session_state.get('service_level', DEFAULT_SERVICE_LEVEL)):.2f}")
-    st.caption("Adjust lead time and service level from the sidebar Pipeline settings.")
+    st.caption(
+        f"Current settings: lead time days={st.session_state.get('lead_time_days', DEFAULT_LEAD_TIME_DAYS)}, "
+        f"service level={float(st.session_state.get('service_level', DEFAULT_SERVICE_LEVEL)):.2f}."
+    )
 
-    if st.button("Refresh inventory recommendations", use_container_width=True):
+    if st.button("Refresh inventory recommendations", width="stretch"):
         st.session_state.inventory_df = build_inventory_report(
             product_df,
             model_bundle["forecast_frame"],
@@ -936,9 +990,9 @@ def inventory_view() -> None:
         ]
     )
 
-    st.plotly_chart(inventory_figure(inventory_df), use_container_width=True)
+    st.plotly_chart(inventory_figure(inventory_df), width="stretch")
     inventory_df = inventory_df.sort_values(["status", "days_until_stockout"], ascending=[True, True])
-    st.dataframe(inventory_df, use_container_width=True)
+    st.dataframe(inventory_df, width="stretch")
 
 
 def reports_view() -> None:
@@ -973,7 +1027,7 @@ def reports_view() -> None:
 
     for title, frame, filename in report_files:
         st.subheader(title)
-        st.dataframe(frame.head(20), use_container_width=True)
+        st.dataframe(frame.head(20), width="stretch")
         download_csv_button(f"Download {title}", frame, filename)
         st.divider()
 
@@ -1005,7 +1059,7 @@ def sidebar_controls() -> str:
     st.sidebar.slider("Fallback cost ratio", min_value=0.30, max_value=0.90, value=float(st.session_state.get("cost_ratio", DEFAULT_COST_RATIO)), step=0.01, key="cost_ratio")
 
     st.sidebar.divider()
-    if st.sidebar.button("Reload demo dataset", use_container_width=True):
+    if st.sidebar.button("Reload demo dataset", width="stretch"):
         load_demo_dataset()
         st.rerun()
 
@@ -1038,4 +1092,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if not ("STREAMLIT_RUN" in os.environ or (len(sys.argv) > 1 and sys.argv[1] == "run")):
+        raise SystemExit(
+            "This app must be started with Streamlit. Run: streamlit run app.py"
+        )
     main()

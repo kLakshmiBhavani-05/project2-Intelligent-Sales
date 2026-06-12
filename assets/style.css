@@ -1,51 +1,76 @@
 :root {
-  --bg: #07111f;
-  --bg-2: #0d1728;
-  --panel: rgba(10, 20, 38, 0.84);
-  --panel-strong: rgba(15, 26, 48, 0.96);
-  --border: rgba(148, 163, 184, 0.18);
-  --border-strong: rgba(245, 183, 0, 0.38);
-  --text: #eef4ff;
+  --bg: #050b16;
+  --bg-2: #0c1730;
+  --bg-3: #11284d;
+  --panel: rgba(10, 20, 38, 0.74);
+  --panel-strong: rgba(15, 26, 48, 0.94);
+  --panel-soft: rgba(13, 24, 41, 0.58);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(245, 183, 0, 0.34);
+  --text: #f3f7ff;
   --muted: #a8bad2;
-  --accent: #f5b700;
-  --accent-2: #4cc9f0;
-  --accent-3: #80ed99;
-  --danger: #ef4444;
+  --accent: #f7c948;
+  --accent-2: #58d0ff;
+  --accent-3: #7cf29a;
+  --danger: #ff6b6b;
 }
 
 html, body, .stApp {
   background:
-    radial-gradient(circle at top left, rgba(245, 183, 0, 0.12), transparent 24%),
-    radial-gradient(circle at top right, rgba(76, 201, 240, 0.10), transparent 28%),
-    linear-gradient(160deg, var(--bg), var(--bg-2));
+    radial-gradient(circle at 14% 18%, rgba(245, 183, 0, 0.16), transparent 0 18%),
+    radial-gradient(circle at 82% 12%, rgba(88, 208, 255, 0.14), transparent 0 20%),
+    radial-gradient(circle at 85% 82%, rgba(124, 242, 154, 0.09), transparent 0 18%),
+    linear-gradient(155deg, var(--bg) 0%, var(--bg-2) 48%, var(--bg-3) 100%);
   color: var(--text);
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+}
+
+.stApp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.03), transparent 18%),
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.025), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-testid="stAppViewContainer"] {
+  position: relative;
+  z-index: 1;
 }
 
 [data-testid="stSidebar"] {
-  background: linear-gradient(180deg, rgba(7, 17, 31, 0.96), rgba(10, 20, 38, 0.92));
+  background: linear-gradient(180deg, rgba(6, 12, 24, 0.98), rgba(11, 20, 38, 0.92));
   border-right: 1px solid var(--border);
+  backdrop-filter: blur(16px);
 }
 
 .block-container {
-  padding-top: 1.4rem;
-  padding-bottom: 2rem;
+  padding-top: 1.1rem;
+  padding-bottom: 2.4rem;
 }
 
 .hero-card {
-  background: linear-gradient(135deg, rgba(245, 183, 0, 0.12), rgba(76, 201, 240, 0.10)), var(--panel-strong);
+  background:
+    linear-gradient(135deg, rgba(245, 183, 0, 0.14), rgba(88, 208, 255, 0.10), rgba(124, 242, 154, 0.06)),
+    var(--panel-strong);
   border: 1px solid var(--border-strong);
-  border-radius: 24px;
-  padding: 28px 30px;
-  margin-bottom: 1.2rem;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+  border-radius: 28px;
+  padding: 30px 32px;
+  margin-bottom: 1rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(14px);
 }
 
 .hero-card h1 {
   margin: 0;
   color: var(--text);
-  font-size: 2.2rem;
-  line-height: 1.15;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-family: "Georgia", "Times New Roman", serif;
 }
 
 .hero-card p {
@@ -63,6 +88,24 @@ html, body, .stApp {
   margin-bottom: 0.75rem;
 }
 
+.section-title-wrap {
+  margin: 0.4rem 0 0.9rem;
+}
+
+.section-title {
+  color: var(--text);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section-subtitle {
+  color: var(--muted);
+  margin-top: 0.28rem;
+  font-size: 0.92rem;
+}
+
 h2, h3, h4, h5, h6 {
   color: var(--text);
 }
@@ -72,11 +115,11 @@ p, li, label, span {
 }
 
 [data-testid="stMetric"] {
-  background: rgba(14, 24, 43, 0.86);
+  background: linear-gradient(180deg, rgba(14, 24, 43, 0.92), rgba(10, 18, 34, 0.86));
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 16px 18px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
 }
 
 [data-testid="stMetricLabel"] {
@@ -88,11 +131,11 @@ p, li, label, span {
 }
 
 .stat-card {
-  background: rgba(14, 24, 43, 0.86);
+  background: linear-gradient(180deg, rgba(14, 24, 43, 0.94), rgba(11, 18, 33, 0.88));
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px 18px 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
   min-height: 122px;
 }
 
@@ -118,6 +161,36 @@ p, li, label, span {
   margin-top: 0.45rem;
 }
 
+.insight-panel {
+  background: linear-gradient(180deg, rgba(14, 24, 43, 0.72), rgba(8, 15, 28, 0.88));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  min-height: 124px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.insight-label {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+
+.insight-value {
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-top: 0.55rem;
+  line-height: 1.15;
+}
+
+.insight-note {
+  color: var(--accent-2);
+  font-size: 0.9rem;
+  margin-top: 0.45rem;
+}
+
 [data-testid="stDataFrame"] {
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -125,21 +198,22 @@ p, li, label, span {
 }
 
 [data-testid="stForm"] {
-  background: rgba(12, 22, 41, 0.78);
+  background: rgba(12, 22, 41, 0.82);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px;
+  backdrop-filter: blur(12px);
 }
 
 .stButton > button,
 .stDownloadButton > button {
-  background: linear-gradient(135deg, var(--accent), #f7cf59);
+  background: linear-gradient(135deg, var(--accent), #ffd86d);
   color: #101828;
   border: none;
   border-radius: 14px;
   padding: 0.65rem 1rem;
   font-weight: 700;
-  box-shadow: 0 12px 26px rgba(245, 183, 0, 0.22);
+  box-shadow: 0 12px 26px rgba(245, 183, 0, 0.28);
 }
 
 .stButton > button:hover,
@@ -149,11 +223,25 @@ p, li, label, span {
 }
 
 hr {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.10);
 }
 
 [data-testid="stSidebar"] .stRadio label {
   color: var(--text);
+}
+
+[data-testid="stSidebar"] .stNumberInput,
+[data-testid="stSidebar"] .stSlider {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+[data-testid="stSidebar"] .stButton > button {
+  width: 100%;
+}
+
+[data-testid="stSidebar"] .stMarkdown p,
+[data-testid="stSidebar"] .stCaption {
+  color: var(--muted);
 }
 
 .small-note {
@@ -164,4 +252,13 @@ hr {
 .dataframe-note {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+[data-testid="stDataFrame"] table {
+  background: rgba(7, 12, 22, 0.55);
+}
+
+[data-testid="stDataFrame"] thead th {
+  background: rgba(245, 183, 0, 0.10);
+  color: var(--text);
 }
